@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Advanced Calculator</title>
+
+<style>
+  :root {
+    --bg: #f2f2f2;
+    --calc-bg: #ffffff;
+    --btn: #2196f3;
+    --text: #222;
+    --display: #eaf3ff;
+  }
+
+  body.dark {
+    --bg: #0f172a;
+    --calc-bg: #1e293b;
+    --btn: #38bdf8;
+    --text: #f8fafc;
+    --display: #020617;
+  }
+
+  body {
+    margin: 0;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: var(--bg);
+    font-family: "Segoe UI", sans-serif;
+    transition: 0.3s;
+  }
+
+  .calculator {
+    background: var(--calc-bg);
+    padding: 20px;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    width: 300px;
+  }
+
+  .top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    color: var(--text);
+  }
+
+  .toggle {
+    cursor: pointer;
+    font-size: 1.2rem;
+  }
+
+  .display {
+    background: var(--display);
+    height: 70px;
+    border-radius: 12px;
+    padding: 10px;
+    text-align: right;
+    font-size: 2.2rem;
+    font-weight: bold;
+    color: var(--text);
+    overflow-x: auto;
+    margin-bottom: 15px;
+  }
+
+  .buttons {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+
+  button {
+    height: 60px;
+    font-size: 1.3rem;
+    font-weight: bold;
+    border: none;
+    border-radius: 12px;
+    background: var(--btn);
+    color: white;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+
+  button:hover {
+    transform: translateY(-2px);
+    opacity: 0.9;
+  }
+
+  button:active {
+    transform: scale(0.95);
+  }
+
+  .operator { background: #f59e0b; }
+  .equal { background: #22c55e; grid-column: span 2; }
+  .clear { background: #ef4444; }
+  .back { background: #8b5cf6; }
+</style>
+</head>
+
+<body>
+
+<div class="calculator">
+  <div class="top-bar">
+    <strong>Calculator</strong>
+    <span class="toggle" id="themeToggle">🌙</span>
+  </div>
+
+  <div id="display" class="display">0</div>
+
+  <div class="buttons">
+    <button class="clear">C</button>
+    <button class="back">⌫</button>
+    <button class="operator">÷</button>
+    <button class="operator">×</button>
+
+    <button>7</button><button>8</button><button>9</button>
+    <button class="operator">−</button>
+
+    <button>4</button><button>5</button><button>6</button>
+    <button class="operator">+</button>
+
+    <button>1</button><button>2</button><button>3</button>
+    <button>.</button>
+
+    <button>0</button>
+    <button class="equal">=</button>
+  </div>
+</div>
+
+<script>
+  const display = document.getElementById("display");
+  const buttons = document.querySelectorAll("button");
+  const toggle = document.getElementById("themeToggle");
+
+  let current = "";
+  let operator = "";
+  let previous = "";
+
+  function updateDisplay(value) {
+    display.textContent = value || "0";
+  }
+
+  function calculate() {
+    const a = parseFloat(previous);
+    const b = parseFloat(current);
+    if (isNaN(a) || isNaN(b)) return;
+
+    let result;
+    switch (operator) {
+      case "+": result = a + b; break;
+      case "−": result = a - b; break;
+      case "×": result = a * b; break;
+      case "÷": result = b === 0 ? "Error" : a / b; break;
+    }
+
+    current = result.toString();
+    previous = "";
+    operator = "";
+    updateDisplay(current);
+  }
+
+  buttons.forEach(btn => {
+    btn.onclick = () => {
+      const v = btn.textContent;
+
+      if (!isNaN(v) || v === ".") {
+        current += v;
+        updateDisplay(current);
+      }
+      else if (["+", "−", "×", "÷"].includes(v)) {
+        if (!current) return;
+        previous = current;
+        operator = v;
+        current = "";
+      }
+      else if (v === "=") calculate();
+      else if (v === "C") {
+        current = previous = operator = "";
+        updateDisplay("0");
+      }
+      else if (v === "⌫") {
+        current = current.slice(0, -1);
+        updateDisplay(current);
+      }
+    };
+  });
+
+  // Keyboard support
+  document.addEventListener("keydown", e => {
+    if (!isNaN(e.key) || e.key === ".") {
+      current += e.key;
+      updateDisplay(current);
+    }
+    if (["+","-","*","/"].includes(e.key)) {
+      previous = current;
+      operator = e.key === "*" ? "×" : e.key === "/" ? "÷" : e.key;
+      current = "";
+    }
+    if (e.key === "Enter") calculate();
+    if (e.key === "Backspace") {
+      current = current.slice(0, -1);
+      updateDisplay(current);
+    }
+    if (e.key === "Escape") {
+      current = previous = operator = "";
+      updateDisplay("0");
+    }
+  });
+
+  // Dark / Light mode
+  toggle.onclick = () => {
+    document.body.classList.toggle("dark");
+    toggle.textContent = document.body.classList.contains("dark") ? "☀️" : "🌙";
+  };
+</script>
+
+</body>
+</html>
